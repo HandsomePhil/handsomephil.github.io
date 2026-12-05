@@ -30,10 +30,7 @@
       --border: #e6e2db;
       --accent: #a8231b;
       --accent-soft: #f8e6e3;
-      --hud: #0d6b5e;
-      --gold: #855800;
       --focus: #1a5fd0;
-      --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .04);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
@@ -46,10 +43,7 @@
         --border: #2f2b27;
         --accent: #ff7b6c;
         --accent-soft: #3a1d1a;
-        --hud: #62d2bf;
-        --gold: #e8b84e;
         --focus: #7fb0ff;
-        --shadow: none;
       }
     }
     :root[data-theme="dark"] {
@@ -62,10 +56,7 @@
       --border: #2f2b27;
       --accent: #ff7b6c;
       --accent-soft: #3a1d1a;
-      --hud: #62d2bf;
-      --gold: #e8b84e;
       --focus: #7fb0ff;
-      --shadow: none;
     }
 
     /* ---------- Base ---------- */
@@ -171,7 +162,7 @@
       color: var(--text); background: var(--surface);
       border: 1px solid var(--border); border-radius: 8px;
       cursor: pointer;
-      transition: border-color .15s ease, background-color .15s ease;
+      transition: border-color .15s ease;
     }
     .icon-btn:hover { border-color: var(--muted); }
     .icon-btn svg { width: 1.125rem; height: 1.125rem; }
@@ -241,6 +232,7 @@
     .cast-item + .cast-item { border-top: 1px solid var(--border); }
     .cast dt { font-weight: 700; margin-bottom: .25rem; letter-spacing: .06em; }
     .cast dd { margin: 0; color: var(--text-soft); }
+
     /* ---------- Pages & panels ---------- */
     .page { margin-top: 3.5rem; scroll-margin-top: 4.5rem; }
     .page-head {
@@ -267,7 +259,6 @@
       font-size: .9375rem; font-weight: 700; line-height: 1.4;
       letter-spacing: .08em;
       text-transform: uppercase;
-      color: var(--text);
     }
     .desc + .desc { margin-top: .75rem; }
 
@@ -290,11 +281,6 @@
     .lines .paren + p { margin-top: .125rem; }
     .lines .beat,
     .lines .beat + p { margin-top: 1rem; }
-
-    /* Special lettering types: only the label is coloured; the text reads like dialogue */
-    .speech.sfx .speaker     { color: var(--accent); }
-    .speech.caption .speaker { color: var(--gold); }
-    .speech.hud .speaker     { color: var(--hud); }
 
     /* END closes the script: centred between two short rules */
     .script-end {
@@ -319,6 +305,7 @@
       color: var(--muted);
       font-size: .8125rem; line-height: 1.7;
     }
+    .site-footer span { white-space: nowrap; } /* keep each half of the credit line together */
 
     /* ---------- Small screens ---------- */
     @media (max-width: 560px) {
@@ -340,8 +327,6 @@
       :root, :root[data-theme="dark"] {
         --bg: #fff; --surface: #fff; --text: #000; --text-soft: #000; --muted: #444;
         --border: #bbb; --accent: #000; --accent-soft: transparent;
-        --hud: #000; --shadow: none;
-        --gold: #000;
       }
       body { font-size: 11pt; }
       .topbar, .skip-link { display: none !important; }
@@ -359,7 +344,7 @@
       <a class="brand" href="#top">One <span>Red</span> Mile</a>
 
       <div class="jump">
-        <label class="jump-label visually-hidden" for="jump">Jump to</label>
+        <label class="visually-hidden" for="jump">Jump to</label>
         <select id="jump">
           <option value="top">Overview</option>
             <option value="page-1">Page 1</option>
@@ -1910,7 +1895,7 @@
   </main>
 
   <footer class="site-footer">
-    <p><span style="white-space: nowrap">Copyright &copy; 2026 Phil Carter</span> · <span style="white-space: nowrap">All rights reserved</span></p>
+    <p><span>Copyright &copy; 2026 Phil Carter</span> · <span>All rights reserved</span></p>
   </footer>
 
   <script>
