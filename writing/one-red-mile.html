@@ -22,17 +22,18 @@
     /* ---------- Theme tokens ---------- */
     :root {
       color-scheme: light;
-      --bg: #f6f3ed;
-      --surface: #fffdf8;
+      --bg: #fbfaf8;
+      --surface: #ffffff;
       --text: #1d1b18;
+      --text-soft: #3f3b35;
       --muted: #6a645b;
-      --border: #e2dbcf;
+      --border: #e6e2db;
       --accent: #a8231b;
-      --accent-soft: #f5e3df;
+      --accent-soft: #f8e6e3;
       --hud: #0d6b5e;
-      --hud-soft: #e0f0ec;
+      --hud-soft: #e2f2ee;
       --gold: #855800;
-      --gold-soft: #f6ebcf;
+      --gold-soft: #f8eed5;
       --focus: #1a5fd0;
       --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .04);
     }
@@ -42,6 +43,7 @@
         --bg: #131211;
         --surface: #1b1917;
         --text: #e8e3d9;
+        --text-soft: #c9c3b8;
         --muted: #a0988b;
         --border: #2f2b27;
         --accent: #ff7b6c;
@@ -59,6 +61,7 @@
       --bg: #131211;
       --surface: #1b1917;
       --text: #e8e3d9;
+      --text-soft: #c9c3b8;
       --muted: #a0988b;
       --border: #2f2b27;
       --accent: #ff7b6c;
@@ -141,6 +144,33 @@
     }
     .jump select:hover { border-color: var(--muted); }
 
+    /* Styled open list where supported (Chrome/Edge); other browsers keep their native list */
+    @supports (appearance: base-select) {
+      .jump select,
+      .jump select::picker(select) { appearance: base-select; }
+      .jump select { display: flex; align-items: center; }
+      .jump select::picker-icon { display: none; } /* keep the slim arrow drawn on the button */
+      .jump select::picker(select) {
+        margin-top: .25rem;
+        padding: .25rem;
+        max-height: min(60vh, 26rem);
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+      }
+      .jump option {
+        padding: .375rem .75rem;
+        border-radius: 6px;
+        font-size: .9375rem;
+      }
+      .jump option::checkmark { display: none; }
+      .jump option:hover,
+      .jump option:focus-visible { background: var(--accent-soft); outline: none; }
+      .jump option:checked { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    }
+
     .icon-btn {
       display: inline-grid; place-items: center;
       width: 2.5rem; height: 2.5rem; flex: none;
@@ -195,14 +225,13 @@
     .cast summary {
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
       padding: .875rem 0;
-      color: var(--muted);
+      color: var(--text-soft);
       cursor: pointer;
       list-style: none;
       transition: color .15s ease;
     }
     .cast summary::-webkit-details-marker { display: none; }
-    .cast summary:hover,
-    .cast details[open] summary { color: var(--text); }
+    .cast summary:hover { color: var(--text); }
     .cast details[open] summary { border-bottom: 1px solid var(--border); }
     .cast-title {
       margin: 0;
@@ -217,7 +246,7 @@
     .cast-item { padding: 1rem 0; }
     .cast-item + .cast-item { border-top: 1px solid var(--border); }
     .cast dt { font-weight: 700; margin-bottom: .25rem; letter-spacing: .06em; }
-    .cast dd { margin: 0; }
+    .cast dd { margin: 0; color: var(--text-soft); }
     /* ---------- Pages & panels ---------- */
     .page { margin-top: 3.5rem; scroll-margin-top: 4.5rem; }
     .page-head {
@@ -338,7 +367,7 @@
     /* ---------- Print ---------- */
     @media print {
       :root, :root[data-theme="dark"] {
-        --bg: #fff; --surface: #fff; --text: #000; --muted: #444;
+        --bg: #fff; --surface: #fff; --text: #000; --text-soft: #000; --muted: #444;
         --border: #bbb; --accent: #000; --accent-soft: transparent;
         --hud: #000; --hud-soft: transparent; --shadow: none;
         --gold: #000; --gold-soft: transparent;
@@ -405,7 +434,7 @@
 
     <section class="logline-block" aria-labelledby="logline-title">
       <h2 class="section-label" id="logline-title">Logline</h2>
-      <p class="logline">A desperate mother signs on as a courier for an online mega retailer that promises worldwide delivery in under an hour. The only problem: the shortcut runs through&nbsp;Hell.</p>
+      <p class="logline">A desperate mother signs on as a courier for an online mega retailer that promises worldwide delivery in under an hour. The only problem: the shortcut runs directly through Hell.</p>
     </section>
 
     <section class="cast" id="cast" aria-labelledby="cast-title">
