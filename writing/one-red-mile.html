@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Red Mile</title>
+  <meta name="description" content="One Red Mile: a comic script.">
+
+  <!-- Apply the saved theme before first paint so there's no flash -->
+  <script>
+    try {
+      var saved = localStorage.getItem('orm-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Theme tokens ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #f6f3ed;
+      --surface: #fffdf8;
+      --text: #1d1b18;
+      --muted: #6a645b;
+      --border: #e2dbcf;
+      --accent: #a8231b;
+      --accent-soft: #f5e3df;
+      --hud: #0d6b5e;
+      --hud-soft: #e0f0ec;
+      --gold: #855800;
+      --gold-soft: #f6ebcf;
+      --focus: #1a5fd0;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #131211;
+        --surface: #1b1917;
+        --text: #e8e3d9;
+        --muted: #a0988b;
+        --border: #2f2b27;
+        --accent: #ff7b6c;
+        --accent-soft: #3a1d1a;
+        --hud: #62d2bf;
+        --hud-soft: #13302b;
+        --gold: #e8b84e;
+        --gold-soft: #33280f;
+        --focus: #7fb0ff;
+        --shadow: none;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #131211;
+      --surface: #1b1917;
+      --text: #e8e3d9;
+      --muted: #a0988b;
+      --border: #2f2b27;
+      --accent: #ff7b6c;
+      --accent-soft: #3a1d1a;
+      --hud: #62d2bf;
+      --hud-soft: #13302b;
+      --gold: #e8b84e;
+      --gold-soft: #33280f;
+      --focus: #7fb0ff;
+      --shadow: none;
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Courier Prime", Courier, "Courier New", monospace;
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      transition: background-color .2s ease, color .2s ease;
+    }
+    p { margin: 0; }
+    p, dd { text-wrap: pretty; } /* avoids single-word last lines */
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0);
+      white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: absolute; left: 16px; top: -100px; z-index: 100;
+      padding: .5rem .875rem;
+      background: var(--text); color: var(--bg);
+      border-radius: 6px; text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: saturate(1.4) blur(10px);
+      -webkit-backdrop-filter: saturate(1.4) blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 46rem; margin: 0 auto;
+      padding: .625rem 16px;
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .brand {
+      font-weight: 700; text-decoration: none;
+      letter-spacing: .02em; white-space: nowrap;
+      margin-right: auto;
+    }
+    .brand span { color: var(--accent); }
+
+    .jump { display: flex; align-items: center; gap: .5rem; }
+    .jump select {
+      font: inherit; font-size: .9375rem;
+      color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px;
+      height: 2.5rem; padding: 0 2rem 0 .75rem;
+      appearance: none; -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: right 1rem center, right .7rem center;
+      background-size: .3rem .3rem;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+    .jump select:hover { border-color: var(--muted); }
+
+    .icon-btn {
+      display: inline-grid; place-items: center;
+      width: 2.5rem; height: 2.5rem; flex: none;
+      color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px;
+      cursor: pointer;
+      transition: border-color .15s ease, background-color .15s ease;
+    }
+    .icon-btn:hover { border-color: var(--muted); }
+    .icon-btn svg { width: 1.125rem; height: 1.125rem; }
+    .theme-toggle .icon-sun { display: none; }
+    [data-effective-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    [data-effective-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+    /* ---------- Layout ---------- */
+    main {
+      max-width: 46rem; margin: 0 auto;
+      padding: 2.5rem 16px 3rem;
+    }
+
+    .title-block { margin-bottom: 2.5rem; }
+    .title-block h1 {
+      font-size: clamp(2rem, 7vw, 3rem);
+      line-height: 1.1; margin: 0 0 .5rem;
+      letter-spacing: -.01em;
+    }
+    .title-block h1 span { color: var(--accent); }
+    .byline { font-size: 1.125rem; font-weight: 700; margin-bottom: .25rem; }
+    .title-meta { color: var(--muted); font-size: .9375rem; }
+
+    .section-label {
+      font-size: .8125rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .12em;
+      color: var(--muted);
+      margin: 0 0 .75rem;
+    }
+
+    .logline-block {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.75rem 0 2rem;
+    }
+    .logline {
+      font-size: clamp(1.125rem, 3.2vw, 1.3125rem);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .cast { margin-bottom: 3.5rem; }
+    /* A quiet reference row under the logline: secondary to the logline */
+    .cast details { border-bottom: 1px solid var(--border); }
+    .cast summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .875rem 0;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+      transition: color .15s ease;
+    }
+    .cast summary::-webkit-details-marker { display: none; }
+    .cast summary:hover,
+    .cast details[open] summary { color: var(--text); }
+    .cast details[open] summary { border-bottom: 1px solid var(--border); }
+    .cast-title {
+      margin: 0;
+      font-size: .9375rem; font-weight: 400; line-height: 1.4;
+    }
+    .cast-chevron {
+      width: 1.125rem; height: 1.125rem; flex: none;
+      transition: transform .2s ease;
+    }
+    .cast details[open] .cast-chevron { transform: rotate(180deg); }
+    .cast dl { margin: 0; font-size: .9375rem; line-height: 1.6; }
+    .cast-item { padding: 1rem 0; }
+    .cast-item + .cast-item { border-top: 1px solid var(--border); }
+    .cast dt { font-weight: 700; margin-bottom: .25rem; letter-spacing: .06em; }
+    .cast dd { margin: 0; }
+    /* ---------- Pages & panels ---------- */
+    .page { margin-top: 3.5rem; scroll-margin-top: 4.5rem; }
+    .page-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+      padding-bottom: .625rem;
+      border-bottom: 2px solid var(--text);
+      margin-bottom: .5rem;
+    }
+    .page-head h2 {
+      margin: 0; font-size: 1.5rem; line-height: 1.2;
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+    .page-head h2:focus { outline: none; }
+    .page-meta { color: var(--muted); font-size: .875rem; white-space: nowrap; }
+
+    .panel {
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 4.5rem;
+    }
+    .panel:last-child { border-bottom: 0; }
+    .panel-id {
+      margin: 0 0 .5rem;
+      font-size: .9375rem; font-weight: 700; line-height: 1.4;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .desc + .desc { margin-top: .75rem; }
+
+    .speech {
+      display: grid;
+      grid-template-columns: 8.5rem 1fr;
+      column-gap: 1.25rem;
+      margin-top: .875rem;
+    }
+    .desc + .speech { margin-top: 1.125rem; }
+    .speaker {
+      font-weight: 700; letter-spacing: .04em;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+    /* Each line is its own balloon; (beat) pauses get the most room;
+       directions like (OFF-PANEL) stay tight to the line they modify */
+    .lines p + p { margin-top: .5rem; }
+    .lines .paren { font-style: italic; }
+    .lines .paren + p { margin-top: .125rem; }
+    .lines .beat,
+    .lines .beat + p { margin-top: 1rem; }
+
+    /* Special lettering types: label matches speaker names, aligned with the boxed text */
+    .speech.sfx .speaker,
+    .speech.caption .speaker,
+    .speech.hud .speaker { padding-top: .5rem; }
+    /* SFX, CAPTION and HUD share one boxed style, each in its own colour */
+    .speech.sfx     { --tone: var(--accent); --tone-soft: var(--accent-soft); }
+    .speech.caption { --tone: var(--gold);   --tone-soft: var(--gold-soft); }
+    .speech.hud     { --tone: var(--hud);    --tone-soft: var(--hud-soft); }
+
+    .speech.sfx .speaker,
+    .speech.caption .speaker,
+    .speech.hud .speaker { color: var(--tone); }
+    .speech.sfx .lines,
+    .speech.caption .lines,
+    .speech.hud .lines {
+      color: var(--tone);
+      background: var(--tone-soft);
+      border-left: 3px solid var(--tone);
+      border-radius: 0 6px 6px 0;
+      padding: .5rem .875rem;
+      font-weight: 700;
+    }
+    .speech.sfx .lines p + p,
+    .speech.caption .lines p + p,
+    .speech.hud .lines p + p { margin-top: .125rem; }
+
+    /* END closes the script: centred between two short rules */
+    .script-end {
+      display: flex; align-items: center; justify-content: center; gap: 1.25rem;
+      margin-top: 5rem;
+      font-size: 1.125rem; font-weight: 700; line-height: 1;
+      text-transform: uppercase; letter-spacing: .2em;
+    }
+    .script-end::before,
+    .script-end::after {
+      content: "";
+      width: 4rem; height: 1px;
+      background: var(--text);
+    }
+    .script-end::after { margin-left: -.2em; } /* offset trailing letter-spacing so END sits centred */
+
+    /* Credits sit apart from the script: small and muted */
+    .site-footer {
+      margin-top: 3rem;
+      padding: 2rem 16px 3rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: .8125rem; line-height: 1.7;
+    }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 560px) {
+      body { font-size: 1rem; }
+      .speech { grid-template-columns: 1fr; }
+      .speaker { text-align: left; }
+      .lines { padding-left: 1.25rem; }
+      .speech.sfx .speaker, .speech.caption .speaker, .speech.hud .speaker { padding-top: 0; }
+      .speech.sfx .lines, .speech.caption .lines, .speech.hud .lines { margin-top: .25rem; }
+    }
+    @media (max-width: 380px) {
+      .brand { font-size: .9375rem; }
+      .jump select { padding-right: 1.75rem; }
+    }
+
+    /* ---------- Print ---------- */
+    @media print {
+      :root, :root[data-theme="dark"] {
+        --bg: #fff; --surface: #fff; --text: #000; --muted: #444;
+        --border: #bbb; --accent: #000; --accent-soft: transparent;
+        --hud: #000; --hud-soft: transparent; --shadow: none;
+        --gold: #000; --gold-soft: transparent;
+      }
+      body { font-size: 11pt; }
+      .topbar, .skip-link { display: none !important; }
+      main { max-width: none; padding: 0; }
+      .page { break-before: page; margin-top: 0; }
+      .panel { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#page-1">Skip to page 1</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">One <span>Red</span> Mile</a>
+
+      <div class="jump">
+        <label class="jump-label visually-hidden" for="jump">Jump to</label>
+        <select id="jump">
+          <option value="top">Overview</option>
+            <option value="page-1">Page 1</option>
+            <option value="page-2">Page 2</option>
+            <option value="page-3">Page 3</option>
+            <option value="page-4">Page 4</option>
+            <option value="page-5">Page 5</option>
+            <option value="page-6">Page 6</option>
+            <option value="page-7">Page 7</option>
+            <option value="page-8">Page 8</option>
+            <option value="page-9">Page 9</option>
+            <option value="page-10">Page 10</option>
+            <option value="page-11">Page 11</option>
+            <option value="page-12">Page 12</option>
+            <option value="page-13">Page 13</option>
+            <option value="page-14">Page 14</option>
+            <option value="page-15">Page 15</option>
+            <option value="page-16">Page 16</option>
+            <option value="page-17">Page 17</option>
+            <option value="page-18">Page 18</option>
+            <option value="page-19">Page 19</option>
+            <option value="page-20">Page 20</option>
+            <option value="page-21">Page 21</option>
+            <option value="page-22">Page 22</option>
+            <option value="page-23">Page 23</option>
+            <option value="page-24">Page 24</option>
+        </select>
+      </div>
+
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="title-block">
+      <h1>One <span>Red</span> Mile</h1>
+      <p class="byline">By Phil Carter</p>
+      <p class="title-meta">Draft <time datetime="2026-12-12">December 12, 2026</time></p>
+    </div>
+
+    <section class="logline-block" aria-labelledby="logline-title">
+      <h2 class="section-label" id="logline-title">Logline</h2>
+      <p class="logline">A desperate mother signs on as a courier for an online mega retailer that promises worldwide delivery in under an hour. The only problem: the shortcut runs through&nbsp;Hell.</p>
+    </section>
+
+    <section class="cast" id="cast" aria-labelledby="cast-title">
+      <details id="cast-details">
+      <summary>
+        <h2 class="cast-title" id="cast-title">Cast &amp; Gear Descriptions</h2>
+        <svg class="cast-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <dl>
+          <div class="cast-item">
+            <dt>PARKER</dt>
+            <dd>Late 30s, half Asian, with dark hair, brown eyes, a sturdy, wide build, and light scarring on her face. Blue collar through and through. Not a warrior, but not a pushover. She's working this job for one reason: to pay for her son MIGUEL's medicine. Still fairly new, but steady under pressure and determined.</dd>
+          </div>
+          <div class="cast-item">
+            <dt>GAVIN</dt>
+            <dd>18, young and athletic, with big eyes, a very expressive face, and curly, permed Gen Z broccoli hair. Looks more like a failed TikTok influencer than a courier. This is his first real job and his first day on the delivery floor, fresh out of an unpaid one-day orientation download. Nervous and in over his head.</dd>
+          </div>
+          <div class="cast-item">
+            <dt>KNOX</dt>
+            <dd>The team's veteran. A walking tank of a man: almost 7 feet tall and built like the Juggernaut. A combat helmet with a glowing red visor hides his eyes, leaving only his jaw exposed. He wears the standard courier uniform, but with more armor and tech than anyone else. His modular backpack bristles with high-tech weapons and defensive countermeasures, and his armor is covered in drawn protection runes and demon trophies like teeth and ears. Silent and terrifying. Fights with a gauntlet cannon, an energy blade, and whatever he can rip off the enemy.</dd>
+          </div>
+          <div class="cast-item">
+            <dt>DUKE</dt>
+            <dd>The team leader. Early 30s and handsome, with short dusty-blonde hair, blue eyes, and an athletic build. Think Chris Pratt in every boring movie he's been in the last five years. Carries himself and talks like a drill sergeant. Confident and by the book.</dd>
+          </div>
+          <div class="cast-item">
+            <dt>A.L.I.C.E.</dt>
+            <dd>The AI floor supervisor. Voice only, never shown. Give her a distinct balloon style. A cheerful corporate voice that delivers death warnings in the same tone as a team ice-breaker.</dd>
+          </div>
+          <div class="cast-item">
+            <dt>COURIER GEAR</dt>
+            <dd>A dark, form-fitting, high-collared work suit with patches for name, the Arcadia logo, and COURIER written across the back shoulders. An industrial powered exoskeleton harness wraps the waist and legs, paired with a modular exo-frame backpack that mounts defensive and offensive tech and carries the reinforced delivery container. Couriers also wear a HUD-enabled AR visor, armored power gauntlets that can form an energy blade or shield and fire pulse blasts, and pulse boots for short jumps and enhanced mobility.</dd>
+          </div>
+      </dl>
+      </details>
+    </section>
+
+    <div class="script">
+      <section class="page" id="page-1" aria-labelledby="page-1-title">
+        <header class="page-head">
+          <h2 id="page-1-title">Page 1</h2>
+          <span class="page-meta">5 panels</span>
+        </header>
+        <article class="panel" id="panel-1.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">Establishing exterior shot of Arcadia Fulfillment Center LAS3 in Nevada (basically, it's an Amazon building in the near future). PARKER and other employees are walking from the massive parking lot to the security checkpoint at the employee entrance. They all wear bright safety vests over their street clothes and carry umbrellas to protect them from the unforgiving sun that bleaches everything a pale yellow hue. We hear the one-sided conversation of PARKER speaking to her partner on the phone.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">I don't like this either, Carlos!</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">But Miguel's NanoHealth treatment subscription renews tomorrow.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Well, I don't know a better way to come up with $5,000 by then! Do you?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-1.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">Interior of the Arcadia building where PARKER stands in the security checkpoint line, waiting for her turn to be scanned. The building is corporately clean and sterile, with motivational posters on the wall that say things like, "ARCADIA, BUILT BY ARCADIANS", "1-HOUR WORLDWIDE DELIVERY", and "SAFE + FAST = BONUS." PARKER continues her off-panel conversation with CARLOS.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">I know.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Mm hmm. I know.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Look, I'll be here just long enough to pay it. OK?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-1.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">Interior view of a huge locker room. Employees are securing their items in lockers and putting on their dark high-collared courier suits, powered exoskeletons, power gauntlets, AR visors, and pulse boots. PARKER is trying to juggle preparing for getting dressed and getting off the phone with CARLOS.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">That's hopefully one or two deliveries.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Then I come straight home. Okay?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-1.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">PARKER approaches a robot that loads a reinforced metal container with a digital readout onto her exo-frame backpack. PARKER taps her earpiece as she prepares to hang up.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Listen, I gotta go. Shift orientation is about to begin.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Love you too.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Bye.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-1.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">Close-up shot of the metal container. It reads "Arcadia - Haven Spire 529, Unit 23, Hong Kong"</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">$5,000.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Then home.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-2" aria-labelledby="page-2-title">
+        <header class="page-head">
+          <h2 id="page-2-title">Page 2</h2>
+          <span class="page-meta">6 panels</span>
+        </header>
+        <article class="panel" id="panel-2.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">High angle view of PARKER walking from the locker room to Portal Bay 12 on the warehouse delivery floor. We see several other teams huddled together in front of their respective portals. PARKER walks towards her group as the AI supervisor ALICE begins the shift orientation.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Welcome, Parker Ali - Associate Courier. I'm A.L.I.C.E.* your fulfillment center floor supervisor.</p>
+              <p class="line">Please proceed to Portal Bay 12 to begin shift orientation and team ice-breaker.</p>
+            </div>
+          </div>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">*Arcadia Logistics &amp; Intelligence for Courier Expediency</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-2.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">Medium close-up of PARKER. She is glancing to the right at GAVIN'S panel.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Parker Ali, Associate Courier.</p>
+              <p class="line">Completed Deliveries: 4</p>
+              <p class="line">Favorite color: Purple.</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Mornin'.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Is someone new joining us?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-2.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">Medium close-up of GAVIN looking fresh and slightly nervous. He is pointing to a bottle in his other hand.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Gavin Davis, Associate Courier.</p>
+              <p class="line">Completed Deliveries: 0</p>
+              <p class="line">Favorite color: Green.</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Hey! I'm Gavin, and I just finished my orientation download.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Is it true that when we need to pee we have to use...</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-2.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">GAVIN is cut off by ALICE moving on. We see a medium close-up of KNOX towering over everyone looking like a total bad ass.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Knox Brown, Senior Courier</p>
+              <p class="line">Completed Deliveries: 98</p>
+              <p class="line">Favorite color: &lt;null&gt;</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">KNOX</div>
+            <div class="lines">
+              <p class="line">...</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-2.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">Medium close-up of DUKE who looks like a Drill Sergeant.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Douglas "Duke" McNally, Lead Courier</p>
+              <p class="line">Completed Deliveries: 46</p>
+              <p class="line">Favorite color: Blue.</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">Good morning. Welcome to your first shift, Gavin.</p>
+              <p class="line">And welcome back, Parker. Glad that incident during your last delivery didn't keep you away for too long.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-2.6">
+          <h3 class="panel-id">Panel 6</h3>
+          <p class="desc">Panel of DUKE standing before the squad with GAVIN putting up his finger to ask a question.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">No, really if I have to go do I use this...</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">We'll cover that in a bit.</p>
+              <p class="line">In the meantime listen to A.L.I.C.E. for our shift intelligence report while completing your final gear inspection.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-3" aria-labelledby="page-3-title">
+        <header class="page-head">
+          <h2 id="page-3-title">Page 3</h2>
+          <span class="page-meta">7 panels</span>
+        </header>
+        <article class="panel" id="panel-3.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">PARKER deploys her energy shield. KNOX inspects the cannon at the end of his power gauntlets.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Welcome, Courier. This is your Arcadia shift orientation for last mile delivery.</p>
+              <p class="line">Accelerated transit corridor travel reduces surface distance by a ratio of roughly 6,300 to 1.</p>
+              <p class="line">Deliveries completed within one hour are eligible for monetary bonus.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-3.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">GAVIN floats slightly above the ground with his pulse boots. DUKE ignites his energy blade.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Defensive system use incurs a power surcharge, deducted from your bonus.</p>
+              <p class="line">Remember, minimal energy use earns maximum bonus payout.</p>
+              <p class="line">Hostile presence should be nominal.</p>
+              <p class="line">Courier groups have reported a Baron near your designated exit portal. Proceed with caution.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-3.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">GAVIN looks around nervously.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Wait. A Baron?!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-3.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">Over GAVIN'S shoulder we see medium close-up of KNOX looking back at him.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Have any of you encountered one of those before?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-3.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">Same art as previous panel, no dialogue.</p>
+        </article>
+        <article class="panel" id="panel-3.6">
+          <h3 class="panel-id">Panel 6</h3>
+          <p class="desc">Same art as previous panel, but now KNOX gives GAVIN a thumbs up and has a big grin.</p>
+        </article>
+        <article class="panel" id="panel-3.7">
+          <h3 class="panel-id">Panel 7</h3>
+          <p class="desc">Medium close-up of GAVIN as he looks equally confused and terrified.</p>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="paren">(OFF-PANEL)</p>
+              <p class="line">Don't worry, rookie...</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-4" aria-labelledby="page-4-title">
+        <header class="page-head">
+          <h2 id="page-4-title">Page 4</h2>
+          <span class="page-meta">5 panels</span>
+        </header>
+        <article class="panel" id="panel-4.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">DUKE stands before the team. GAVIN looks like he's going to puke. PARKER looks stern. KNOX looks like KNOX.</p>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">This should be a quick delivery.</p>
+              <p class="line">So stay close...</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-4.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">We see the team standing before a giant portal. It's a massive Hell-mouth with demonic runes and ancient gothic shapes that jut and twist around its circumference. The surface is carved out of an unholy dark obsidian, while wires and various human technology intertwine across the surface. A stark contrast to the clean corporate building surrounding it. To the side we can see multiple other portals in the warehouse in different states of activity. The portal rages to life, swirling fire and gore coalesce towards the center like a whirlpool.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">BRAAAWWWSSSHHHH</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">...and in just one hour we'll be in Hong Kong -- cashing our bonus.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-4.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">Side shot of PARKER, DUKE and the others lined up like they're about to begin a foot race. Their bodies are lit by the unholy swirling fire of the portal.</p>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">Couriers! Let's get this cargo moving!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-4.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">Close-up of PARKER'S face. She whispers to herself.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">$5,000.</p>
+              <p class="line">Then home.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-4.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">The team sprints into the portal, and vanishes from our plane of existence.</p>
+        </article>
+      </section>
+
+      <section class="page" id="page-5" aria-labelledby="page-5-title">
+        <header class="page-head">
+          <h2 id="page-5-title">Page 5</h2>
+          <span class="page-meta">3 panels</span>
+        </header>
+        <article class="panel" id="panel-5.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">Massive panel depicting our heroes entering HELL. Literal, actual, Dante's Inferno, could be the cover to a heavy metal album, Hell. It's an impossibly vast hell-scape with nightmares swirling all about.</p>
+          <p class="desc">The sky is a swirling steel blue and black storm with impossibly bright blood red lightning strikes. The sun is a pulsing red eye of energy that emits no light. The iris crackles in a circle with violent white energy and a deeply dark pupil. The horizon curves upward in both directions from the center, violently interrupted by the gothic structures of Hell.</p>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">Welcome to the Red Mile.</p>
+              <p class="line">Don't gawk. This is extremely hostile territory.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-5.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER'S gauntlet displays a holographic projection of the route the team will take through the Red Mile.</p>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">Let's move. This portal only opens from the other side.</p>
+              <p class="line">I've pushed our waypoint to your personal heads-up display.</p>
+            </div>
+          </div>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 59:59</p>
+              <p class="line">DISTANCE: 5km</p>
+              <p class="line">BONUS: $5,000</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-5.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">Medium close-up of DUKE standing before the team. Behind him a glistening barbed flesh tentacle emerges from the ground. DUKE doesn't notice.</p>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">Time's ticking, people!</p>
+              <p class="line">Move fast. Stay quiet. And most importantly--</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-6" aria-labelledby="page-6-title">
+        <header class="page-head">
+          <h2 id="page-6-title">Page 6</h2>
+          <span class="page-meta">5 panels</span>
+        </header>
+        <article class="panel" id="panel-6.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">The flesh tentacle swipes through DUKE'S body, almost cleaving him in half. He looks like the T-1000 at the end of Terminator 2 after he was shot with a grenade launcher.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">SCHLUGSHH</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">DUKE</div>
+            <div class="lines">
+              <p class="line">GKK!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-6.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">KNOX backhands the tentacle with his armored fist, exploding it into a fine red mist all over GAVIN.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">BASH!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-6.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">GAVIN is frozen in shock, covered in gore.</p>
+        </article>
+        <article class="panel" id="panel-6.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">GAVIN stands in the same pose as the previous panel, but now screaming.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">AAAAHHHHHHHHH!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-6.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">PARKER runs over to GAVIN to try and calm him down.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">You're OK! You're OK!</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Oh my g-guh...</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">C'mon. You've got to get up!</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Oh m-muh gguuuhh...</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Look at me. Focus on me, kid! Focus!</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">I know that was scary but if we want to get out of this place alive we need to move.</p>
+              <p class="line">Now!</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-7" aria-labelledby="page-7-title">
+        <header class="page-head">
+          <h2 id="page-7-title">Page 7</h2>
+          <span class="page-meta">4 panels</span>
+        </header>
+        <article class="panel" id="panel-7.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">PARKER helps GAVIN to his feet. KNOX slings DUKE'S delivery package across his shoulder.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">W-wa-was that a Baron?</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">No. That was a tentacle trap. It means we should expect company.</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Wait -- more?! More of what?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-7.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER is steadying GAVIN and is looking off-panel with a very concerned expression yelling.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Hell.</p>
+              <p class="paren">(Yelling)</p>
+              <p class="line">RUN!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-7.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">Wide shot of PARKER, GAVIN, and KNOX dwarfed by a miles long army of horrors. Demons, hellhounds, and machinations of suffering now turn their attention to our heroes. Miles away, crawling through the infinite army of hell a huge rotting cherub with black eyes weeps while feasting on handfuls of corpses.</p>
+        </article>
+        <article class="panel" id="panel-7.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">A stylish panel depicting the silhouettes of our three heroes running while being chased by hell's army. KNOX is slashing an imp in half with his energy blade.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Looks like we're not getting our full bonus today!</p>
+              <p class="line">Use your suits!</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-8" aria-labelledby="page-8-title">
+        <header class="page-head">
+          <h2 id="page-8-title">Page 8</h2>
+          <span class="page-meta">6 panels</span>
+        </header>
+        <article class="panel" id="panel-8.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">PARKER activates her pulse boot to pull GAVIN out of the way of a massive hellhound's bite. A number floats up from the boot. Showing that each use of the suit's capabilities has a monetary cost.</p>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$100</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-8.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER activates her shield to deflect a swarm of black demonic arrows.</p>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$200</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-8.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">PARKER jumps through the air and fires a pulse blast from her power gauntlets into a flying demon that had GAVIN in its talons.</p>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$500</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-8.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">Overhead shot of five huge skeletal fingers cracking through the ground, and curling around our group of heroes.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">What the--</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-8.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">PARKER, KNOX, and GAVIN are tossed into the maw of a giant skeletal mouth like a handful of popcorn. The mouth has dozens of teeth on each jaw, no eyes, with a massive melting crown atop its head. The body of their attacker equally fused and buried into the side of a sheer rock face.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">AHHHHHH!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-8.6">
+          <h3 class="panel-id">Panel 6</h3>
+          <p class="desc">Super close-up shot of PARKER'S eyes shut tightly in fear. The background behind her is pure black like a void.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="paren">(OFF-PANEL)</p>
+              <p class="line">Hey, uh -- where are we?</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-9" aria-labelledby="page-9-title">
+        <header class="page-head">
+          <h2 id="page-9-title">Page 9</h2>
+          <span class="page-meta">7 panels</span>
+        </header>
+        <article class="panel" id="panel-9.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">PARKER stands in the middle of the group, looking around frantically at the blackness which surrounds them.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Oh no.</p>
+              <p class="line">No no no no no no.</p>
+              <p class="line">Not again.</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Not again? What do you mean?</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Parker, what is this place?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-9.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER whips around, and we can see she is in a long empty hospital hallway. It is dark and terrifying.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="paren">(Whisper)</p>
+              <p class="line">My hell.</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">MIGUEL</div>
+            <div class="lines">
+              <p class="paren">(OFF-PANEL)</p>
+              <p class="line">Mama?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-9.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">A gaunt little boy in a patient gown crawls along the hospital floor. His eyes are hollow and black, and his arm is stretched out showing his black rotting finger tips.</p>
+          <div class="speech dialogue">
+            <div class="speaker">MIGUEL</div>
+            <div class="lines">
+              <p class="line">Mama! Please! Why won't you help me?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-9.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">PARKER falls backwards. MIGUEL has crawled on top of her, his body frail and desiccated.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Miguel!</p>
+              <p class="line">I'm trying, baby. I'll get the money for your treatment. I promise. I just need--</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">MIGUEL</div>
+            <div class="lines">
+              <p class="line">You're letting me die, Mama!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-9.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">KNOX uses boot to punt MIGUEL'S head off his shoulders.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">PUNT!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-9.6">
+          <h3 class="panel-id">Panel 6</h3>
+          <p class="desc">KNOX snatches PARKER up under his arm and blasts a hole through the side of the hospital wall. Exposing the exterior of Hell on the other side.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Good idea, Knox! We gotta go!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-9.7">
+          <h3 class="panel-id">Panel 7</h3>
+          <p class="desc">Side shot of the team jumping and sliding down a sheer mountain face peppered with stretched faces of agony. The darkness of PARKER'S personal Hell glowing behind them.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 49:23</p>
+              <p class="line">DISTANCE: 4.6km</p>
+              <p class="line">BONUS: $4,150</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-10" aria-labelledby="page-10-title">
+        <header class="page-head">
+          <h2 id="page-10-title">Page 10</h2>
+          <span class="page-meta">3 panels</span>
+        </header>
+        <article class="panel" id="panel-10.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">Our heroes have a moment to compose themselves. PARKER stands before KNOX and GAVIN, wiping away her tears.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">OK. I'm OK. Thank you.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Both of you.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-10.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER turns towards us with KNOX and GAVIN flanking her sides. She ignites her energy blade.</p>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$200</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">The only way out is to finish our delivery.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">And you know what they say--</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">When you're going through hell...</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-10.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">PARKER'S face can be seen behind the holographic display of her gauntlet. We see the new route the team will take to their delivery waypoint.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">...keep going.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-11" aria-labelledby="page-11-title">
+        <header class="page-head">
+          <h2 id="page-11-title">Page 11</h2>
+          <span class="page-meta">5 panels</span>
+        </header>
+        <article class="panel" id="panel-11.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">What follows is a montage page showing our heroes journey through the Red Mile.</p>
+          <p class="desc">PARKER, GAVIN and KNOX jump through the scene with their pulse boots, swinging their energy blades through a tangled nest of gluttonous slug men. Our heroes are in the first left-third of the panel.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Damn it!</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">This is costing us a fortune!</p>
+            </div>
+          </div>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 31:19</p>
+              <p class="line">DISTANCE: 3.8km</p>
+              <p class="line">BONUS: $3,800</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-11.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">A 100ft tall ferryman helms a massive boat through the sea of fire while hundreds of souls operate the oars. PARKER and KNOX are at the bow of the giant boat, while GAVIN speaks to them from below deck -- he's peeing. Our heroes are in the center-third of the panel.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 20:57</p>
+              <p class="line">DISTANCE: 2.1km</p>
+              <p class="line">BONUS: $2,200</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="paren">(OFF-PANEL)</p>
+              <p class="line">Do I really have to pee in the bottle?</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Yes, they can track our scent.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-11.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">Our heroes are making their way through a surreal oil-painting mural-like depiction of hell. Taking inspiration from "The Harrowing of Hell" by Hieronymus Bosch. The scene will include human shaped structures with exposed cross-sections depicting rat-faced humans carrying out scenes of torment. Our heroes are in the right-third of the panel.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 11:09</p>
+              <p class="line">DISTANCE: 1.6km</p>
+              <p class="line">BONUS: $1,700</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-11.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">From PARKER'S perspective we see the Exit Portal up ahead, she is pointing with excitement. The portal is carved from black obsidian and rests upon a pillar with black stairs spiraling upwards towards it.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 02:09</p>
+              <p class="line">DISTANCE: 0.09km</p>
+              <p class="line">BONUS: $1,000</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">I can see our exit!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-11.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">PARKER and GAVIN look relieved as they walk towards the portal, KNOX is stoic as always. A pointed shadow can be seen over GAVIN'S face.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">Oh, thank...</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-12" aria-labelledby="page-12-title">
+        <header class="page-head">
+          <h2 id="page-12-title">Page 12</h2>
+          <span class="page-meta">2 panels</span>
+        </header>
+        <article class="panel" id="panel-12.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">A Necrospear slams through GAVIN'S head. Killing him instantly.</p>
+          <div class="speech dialogue">
+            <div class="speaker">GAVIN</div>
+            <div class="lines">
+              <p class="line">GUHH!</p>
+            </div>
+          </div>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">SHHHK!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-12.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER and KNOX spin their heads from the corpse of GAVIN to catch a glimpse of his killer.</p>
+        </article>
+      </section>
+
+      <section class="page" id="page-13" aria-labelledby="page-13-title">
+        <header class="page-head">
+          <h2 id="page-13-title">Page 13</h2>
+          <span class="page-meta">1 panel</span>
+        </header>
+        <article class="panel" id="panel-13.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">Halfway between the heroes and their portal stands the BARON. He is a massive armored creature with jagged horns jutting out of his head; and from his centaur-like body sprout four arms each carrying a different weapon of Hell, the most prominent being a burning Hellsword. His long barbed tail coils and whips around him as he roars. He towers above PARKER and KNOX.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Attention Couriers! A Baron has been sighted near your destination portal.</p>
+              <p class="line">Extreme caution is advised.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-14" aria-labelledby="page-14-title">
+        <header class="page-head">
+          <h2 id="page-14-title">Page 14</h2>
+          <span class="page-meta">4 panels</span>
+        </header>
+        <article class="panel" id="panel-14.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">KNOX shoves PARKER out of the way just as the BARON'S huge bone mace comes crashing down! Creating a chasm between her and KNOX, GAVIN'S body, the BARON, and the exit portal.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">SHOVE!</p>
+            </div>
+          </div>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">BOOM!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-14.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">KNOX pries the Necrospear from GAVIN'S mangled head.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">SCHLUK!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-14.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">KNOX leaps into battle, charging the BARON. Over PARKER'S shoulder we see her reaching out as she shouts.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Wait!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-14.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">PARKER launches herself up and across the chasm with her pulse boots.</p>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$100</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Damn it!</p>
+            </div>
+          </div>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 01:42</p>
+              <p class="line">DISTANCE: 0.08km</p>
+              <p class="line">BONUS: $900</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-15" aria-labelledby="page-15-title">
+        <header class="page-head">
+          <h2 id="page-15-title">Page 15</h2>
+          <span class="page-meta">4 panels</span>
+        </header>
+        <article class="panel" id="panel-15.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">KNOX uses his pulse boots and dodges an overhead attack from the BARON'S Hellsword!</p>
+        </article>
+        <article class="panel" id="panel-15.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">KNOX plunges the Necrospear deep into the BARON'S wrist! Pinning him to the ground.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">KSHUNK!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-15.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">KNOX scrambles up the BARON'S armored forearm and ignites his energy blade!</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">SHHHVVRRRMM</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-15.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">KNOX leaps towards the BARON'S head poised for a strike!</p>
+        </article>
+      </section>
+
+      <section class="page" id="page-16" aria-labelledby="page-16-title">
+        <header class="page-head">
+          <h2 id="page-16-title">Page 16</h2>
+          <span class="page-meta">4 panels</span>
+        </header>
+        <article class="panel" id="panel-16.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">KNOX lops off one of the BARON'S horns!</p>
+        </article>
+        <article class="panel" id="panel-16.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">KNOX catches the severed horn.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">CATCH!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-16.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">KNOX drives the horn into the side of the BARON.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">SHLUK!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-16.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">KNOX uses the horn to slow his fall as it drags through the torso of the BARON. Just like Douglas Fairbanks in The Black Pirate (1926). Viscera and gore pour out of the BARON.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">SHLRRRRRRRRK!</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-17" aria-labelledby="page-17-title">
+        <header class="page-head">
+          <h2 id="page-17-title">Page 17</h2>
+          <span class="page-meta">8 panels</span>
+        </header>
+        <article class="panel" id="panel-17.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">KNOX heroically lands at the pinned hand of the BARON and drags the Necrospear across the ground slicing his hand off. The hand still tightly grasps the now extinguished and smouldering Hellsword.</p>
+        </article>
+        <article class="panel" id="panel-17.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">KNOX picks up the Hellsword.</p>
+        </article>
+        <article class="panel" id="panel-17.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">We see KNOX in a heroic pose before the wailing BARON as he ignites the Hellsword in one hand while holding the Necrospear in another.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">FWOOSH!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-17.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">KNOX looks over his shoulder to see PARKER dashing towards the exit portal.</p>
+        </article>
+        <article class="panel" id="panel-17.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">The BARON turns his head and notices PARKER.</p>
+        </article>
+        <article class="panel" id="panel-17.6">
+          <h3 class="panel-id">Panel 6</h3>
+          <p class="desc">The BARON'S spiked tail whips towards PARKER.</p>
+        </article>
+        <article class="panel" id="panel-17.7">
+          <h3 class="panel-id">Panel 7</h3>
+          <p class="desc">Close-up of PARKER'S face, eyes open in terror.</p>
+        </article>
+        <article class="panel" id="panel-17.8">
+          <h3 class="panel-id">Panel 8</h3>
+          <p class="desc">KNOX uses his pulse boots to charge at the BARON with both weapons extended.</p>
+        </article>
+      </section>
+
+      <section class="page" id="page-18" aria-labelledby="page-18-title">
+        <header class="page-head">
+          <h2 id="page-18-title">Page 18</h2>
+          <span class="page-meta">7 panels</span>
+        </header>
+        <article class="panel" id="panel-18.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">KNOX drives both weapons into the exposed underbelly of the BARON. Knocking him backwards.</p>
+        </article>
+        <article class="panel" id="panel-18.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">The spiked tail of the BARON whips the front of PARKER, her suit's shield activating just in time.</p>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$200</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Oof!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-18.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">PARKER skitters across the ground. Coming to a halt behind KNOX and the BARON. Both stand between her and her exit.</p>
+        </article>
+        <article class="panel" id="panel-18.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">KNOX climbs atop the BARON, now on his back, and grabs the Necrospear.</p>
+        </article>
+        <article class="panel" id="panel-18.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">KNOX swipes the Necrospear sideways, eviscerating the BARON.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">GLRRRSHHK!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-18.6">
+          <h3 class="panel-id">Panel 6</h3>
+          <p class="desc">KNOX plunges his hands into the open wound, grabbing a fistful of entrails.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">SPLUUURCH!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-18.7">
+          <h3 class="panel-id">Panel 7</h3>
+          <p class="desc">KNOX stands atop the BARON and pulls out taut ropes of gore and intestines. He stands atop the BARON like a mad man. Red, visceral, and totally manic.</p>
+        </article>
+      </section>
+
+      <section class="page" id="page-19" aria-labelledby="page-19-title">
+        <header class="page-head">
+          <h2 id="page-19-title">Page 19</h2>
+          <span class="page-meta">7 panels</span>
+        </header>
+        <article class="panel" id="panel-19.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">From over PARKER'S shoulder, we look up to see KNOX standing on top of the BARON. The BARON'S upper arms, one ending in a stump, are splayed out above his head. His second set of arms rest below his waist. The Hellsword is still buried within his torso.</p>
+        </article>
+        <article class="panel" id="panel-19.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">The BARON wraps one of his lower arms tightly around the waist of KNOX.</p>
+        </article>
+        <article class="panel" id="panel-19.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">PARKER shouts out in terror.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">No!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-19.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">The BARON uses his remaining hands to rip off both arms of KNOX.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">RRRRIIIPPP</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-19.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">The BARON bites off the upper torso of KNOX.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">CHOMP!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-19.6">
+          <h3 class="panel-id">Panel 6</h3>
+          <p class="desc">PARKER looks on in horror.</p>
+        </article>
+        <article class="panel" id="panel-19.7">
+          <h3 class="panel-id">Panel 7</h3>
+          <p class="desc">The BARON stands, turning his attention to PARKER.</p>
+        </article>
+      </section>
+
+      <section class="page" id="page-20" aria-labelledby="page-20-title">
+        <header class="page-head">
+          <h2 id="page-20-title">Page 20</h2>
+          <span class="page-meta">6 panels</span>
+        </header>
+        <article class="panel" id="panel-20.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">PARKER glances down at her gauntlet's holographic display.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 00:12</p>
+              <p class="line">DISTANCE: 0.03km</p>
+              <p class="line">BONUS: $700</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-20.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER races towards the exit portal.</p>
+        </article>
+        <article class="panel" id="panel-20.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">The BARON unleashes a fire breath attack. PARKER deftly dodges it by using her pulse boots.</p>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$100</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-20.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">PARKER scampers between the BARON'S legs. Running through the avalanche of gore dragging below his belly, and passing the still buried hilt of the Hellsword.</p>
+        </article>
+        <article class="panel" id="panel-20.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">PARKER emerges behind the BARON and scrambles quickly up the steps of the spire for the portal. We see her looking up at the BARON, a shadow of a hoof appears above her.</p>
+        </article>
+        <article class="panel" id="panel-20.6">
+          <h3 class="panel-id">Panel 6</h3>
+          <p class="desc">The BARON'S massive hoof stomps on PARKER, pinning her back against the steps. Her shield activating just in time.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">STOMP!</p>
+            </div>
+          </div>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$200</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-21" aria-labelledby="page-21-title">
+        <header class="page-head">
+          <h2 id="page-21-title">Page 21</h2>
+          <span class="page-meta">5 panels</span>
+        </header>
+        <article class="panel" id="panel-21.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">From PARKER'S perspective we see the BARON standing above her. The Hellsword still buried within his belly.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 00:05</p>
+              <p class="line">DISTANCE: 0.02km</p>
+              <p class="line">BONUS: $400</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-21.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER raises her power gauntlets to fire at the BARON'S head, but they won't fire.</p>
+          <div class="speech sfx">
+            <div class="speaker">SFX</div>
+            <div class="lines">
+              <p class="line">CLICK!</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Insufficient funds.</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Are you kidding me?!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-21.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">The BARON looms closer to PARKER with his mouth open. His rows of teeth are covered in the gore of KNOX. The hilt of the Hellsword is just within reach of PARKER.</p>
+        </article>
+        <article class="panel" id="panel-21.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">PARKER stretches out and grabs the handle of the Hellsword, her palm against the guard.</p>
+        </article>
+        <article class="panel" id="panel-21.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">Close-up of PARKER'S face as blood from the BARON pours on her face. She has never looked more determined or dangerous.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Guess you'll have to...</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-22" aria-labelledby="page-22-title">
+        <header class="page-head">
+          <h2 id="page-22-title">Page 22</h2>
+          <span class="page-meta">4 panels</span>
+        </header>
+        <article class="panel" id="panel-22.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">While gripping the Hellsword, PARKER launches herself up the torso of the BARON with four blasts from her pulse boots. It's a multiple-image panel showing PARKER in four different positions as she travels up his body. With the final position being above his head as the Hellsword slices his head in half.</p>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$100</p>
+            </div>
+          </div>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$100</p>
+            </div>
+          </div>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$100</p>
+            </div>
+          </div>
+          <div class="speech caption">
+            <div class="speaker">CAPTION</div>
+            <div class="lines">
+              <p class="line">−$100</p>
+            </div>
+          </div>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">Keep the tip!</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-22.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">PARKER stands up, drenched from head to toe in gore. The two halves of the BARON'S head lie on either side of her. She is just a few feet away from the portal.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 00:01</p>
+              <p class="line">DISTANCE: 0.01km</p>
+              <p class="line">BONUS: $0</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-22.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">PARKER stumbles towards the portal.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: 00:00</p>
+              <p class="line">DISTANCE: 0.01km</p>
+              <p class="line">BONUS: $0</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-22.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">PARKER steps into the portal.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">TIME: −00:01</p>
+              <p class="line">DISTANCE: 0.00km</p>
+              <p class="line">BONUS: $0</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="page-23" aria-labelledby="page-23-title">
+        <header class="page-head">
+          <h2 id="page-23-title">Page 23</h2>
+          <span class="page-meta">5 panels</span>
+        </header>
+        <article class="panel" id="panel-23.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">Establishing shot of an opulent Hong Kong apartment complex with a sign that reads "Arcadia - Haven Spire 529". There are dark and bloody footprints leading through the hallway.</p>
+        </article>
+        <article class="panel" id="panel-23.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">Wide panel of multiple doors down a long hallway. In the first-third of the panel is apartment 23's door, where PARKER'S package rests. PARKER is multiple doors away on the right two-thirds of the panel walking away. The BARON'S Hellsword is strapped against her back.</p>
+          <div class="speech dialogue">
+            <div class="speaker">ALICE</div>
+            <div class="lines">
+              <p class="line">Delivery complete.</p>
+              <p class="line">Thank you, Courier.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-23.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">Same panel layout as above. Now the door to apartment 23 is open. A disheveled young woman holding a toddler and wearing a bathrobe picks up the package. PARKER has stopped walking.</p>
+          <div class="speech dialogue">
+            <div class="speaker">MOTHER</div>
+            <div class="lines">
+              <p class="line">Don't cry sweetie, your cereal is here.</p>
+              <p class="line">Mommy forgot to go shopping.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-23.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">Same panel layout as above. The door to apartment 23 is closed. And PARKER hasn't moved, she hangs her head.</p>
+        </article>
+        <article class="panel" id="panel-23.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">Same panel layout as above. PARKER still in the same position. A new notification bell appears in her gauntlet's holographic display.</p>
+        </article>
+      </section>
+
+      <section class="page" id="page-24" aria-labelledby="page-24-title">
+        <header class="page-head">
+          <h2 id="page-24-title">Page 24</h2>
+          <span class="page-meta">5 panels</span>
+        </header>
+        <article class="panel" id="panel-24.1">
+          <h3 class="panel-id">Panel 1</h3>
+          <p class="desc">PARKER reads her message on her holographic display.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">RATING: 4 out of 5 stars</p>
+              <p class="line">TIP: $1,000</p>
+              <p class="line">COMMENTS: Item arrived a little late.</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-24.2">
+          <h3 class="panel-id">Panel 2</h3>
+          <p class="desc">Close-up shot of PARKER'S face as it tightens up. Tears starting to run down her cheeks.</p>
+        </article>
+        <article class="panel" id="panel-24.3">
+          <h3 class="panel-id">Panel 3</h3>
+          <p class="desc">Same panel layout as above. PARKER has more tears running down her face, but a new notification bell appears.</p>
+        </article>
+        <article class="panel" id="panel-24.4">
+          <h3 class="panel-id">Panel 4</h3>
+          <p class="desc">Close-up of PARKER'S gauntlet display.</p>
+          <div class="speech hud">
+            <div class="speaker">HUD</div>
+            <div class="lines">
+              <p class="line">New delivery available!</p>
+              <p class="line">Destination: Arcadia Fulfillment Center LAS3</p>
+              <p class="line">Bonus: $5,000</p>
+              <p class="line">Accept?</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel" id="panel-24.5">
+          <h3 class="panel-id">Panel 5</h3>
+          <p class="desc">PARKER stands heroically in the hallway and ignites her Hellsword.</p>
+          <div class="speech dialogue">
+            <div class="speaker">PARKER</div>
+            <div class="lines">
+              <p class="line">$4,000.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Then home.</p>
+              <p class="paren beat">(beat)</p>
+              <p class="line">Accept.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <p class="script-end">End</p>
+  </main>
+
+  <footer class="site-footer">
+    <p><span style="white-space: nowrap">Copyright &copy; 2026 Phil Carter</span> · <span style="white-space: nowrap">All rights reserved</span></p>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById('theme-toggle');
+      var media = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function effectiveTheme() {
+        return root.getAttribute('data-theme') || (media.matches ? 'dark' : 'light');
+      }
+      function syncToggle() {
+        var t = effectiveTheme();
+        root.setAttribute('data-effective-theme', t);
+        toggle.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        toggle.title = toggle.getAttribute('aria-label');
+      }
+      toggle.addEventListener('click', function () {
+        var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('orm-theme', next); } catch (e) {}
+        syncToggle();
+      });
+      // Follow the system setting until the reader picks one
+      media.addEventListener('change', syncToggle);
+      syncToggle();
+
+      // Cast & Gear: remember open/closed, always expand for printing
+      var cast = document.getElementById('cast-details');
+      try { if (localStorage.getItem('orm-cast-open') === '1') cast.open = true; } catch (e) {}
+      cast.addEventListener('toggle', function () {
+        try { localStorage.setItem('orm-cast-open', cast.open ? '1' : '0'); } catch (e) {}
+      });
+      var castWasOpen = false;
+      window.addEventListener('beforeprint', function () { castWasOpen = cast.open; cast.open = true; });
+      window.addEventListener('afterprint', function () { cast.open = castWasOpen; });
+
+      // Jump menu
+      var jump = document.getElementById('jump');
+      jump.addEventListener('change', function () {
+        var id = jump.value;
+        if (id === 'top') {
+          window.scrollTo({ top: 0 });
+          history.replaceState(null, '', location.pathname + location.search);
+          return;
+        }
+        var heading = document.getElementById(id + '-title');
+        document.getElementById(id).scrollIntoView();
+        history.replaceState(null, '', '#' + id);
+        if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
+      });
+
+      // Keep the menu in sync with the page being read
+      var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+      var ticking = false;
+      function onScroll() {
+        ticking = false;
+        var line = 120, current = 'top';
+        for (var i = 0; i < pages.length; i++) {
+          if (pages[i].getBoundingClientRect().top - line <= 0) current = pages[i].id; else break;
+        }
+        if (jump.value !== current) jump.value = current;
+      }
+      window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+      }, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
